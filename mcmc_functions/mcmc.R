@@ -5,7 +5,7 @@ mcmc <- function(X, Z, Y, D, K,
                  starting,
                  propSD,
                  model = c("full_gp", "mpp", "sparse_gpp")[1],
-                 nIter = 1000, nBurn = 100, nThin = 2, nReport = 100) {
+                 nIter = 1000, nBurn = 100, nThin = 2, nReport = 100, temp) {
   
   # Dimensions
   S <<- nrow(Z)
@@ -295,9 +295,9 @@ mcmc <- function(X, Z, Y, D, K,
     CBTestFull <<- diag(STest) %x% Reduce("+", DBTest)
     C.eta.test <- var.eta(sigma2 = sigma2, theta = theta, D = DTest, BF = BFTest)
     #SigmaTest <<- CBTestFull + C.eta.test + tau2  * diag(STest * nTest)
-    SigmaTest <- C.eta.test + tau2 * diag(STest * nTest)
+    SigmaTest <- CBTestFull + C.eta.test + tau2 * diag(STest * nTest)
     XBTest <<- rep(1, STest) %x% rowSums(X0Test * current.beta.test)
-    YPreds[ , i] <- t(rmvnorm(1, mean = XBTest, sigma = SigmaTest))
+    YPreds[ , i] <- t(rmvnorm(1, mean = temp, sigma = SigmaTest))
   }
   
   # Acceptance rates (for Metropolis-sampled parameters)

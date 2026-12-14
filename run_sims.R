@@ -13,16 +13,17 @@ library(parallel)
 library(doParallel)
 library(foreach)
 library(Matrix)
+library(spBayes)
 nReps <- nCores <- 10
 set.seed(999)
-which.scens <- 9
+which.scens <- 4
 
 run.mcmc <- function(rep) {
   results <- mcmc(X = X, Z = Z, Y = Y, D = D, K = K,
                   starting = starting,
                   propSD = propSD,
-                  nIter = 2000, nBurn = 1000, nThin=2,
-                  model = "full_gp")
+                  nIter = 3000, nBurn = 1000, nThin=2,
+                  model = "full_gp", temp = temp)
   return(results)
 }
 
@@ -202,6 +203,8 @@ if (scen %in% which.scens) {
                    sigb2 = rep(0.2, q),
                    thb = rep(0.2, q),
                    tau2 = 2)
+  svc <- readRDS("objects/svc_scen4.RDS")
+  temp <- apply(svc[[1]]$preds$p.y.predictive.samples, 1, mean)
   cl <- makeCluster(nCores)
   registerDoParallel(cl)
   obj <- foreach(i = 1:nCores, .packages = c("mvtnorm", "splines", "fields", "Matrix")) %dopar% run.mcmc(i)
@@ -431,7 +434,7 @@ if (scen %in% which.scens) {
   test <- readRDS(paste0(dir, "test.RDS"))
   n <- nrow(train$X)
   nTest <- nrow(test$X)
-  X <- train$X; XTest <- test$X
+  X <- train$X[ , -1]; XTest <- test$X[ , -1]
   Z <- train$Z; ZTest <- test$Z
   Y <- train$Y; YTest <- test$Y
   U <- train$U; UTest <- test$U

@@ -14,10 +14,10 @@ rmvn <- function(n, mu=0, V = matrix(1)){
 K <- 9
 p <- 2
 q <- 2
-B <- as.matrix(c(1, 3, 5))
+B <- as.matrix(c(1, -1, 2))
 sigma.sq <- seq(0.5, 1.0, length = p + 1)
 tau.sq <- 0.2
-theta <- 0.1
+theta <- 1
 
 # Training data
 set.seed(1)
@@ -25,8 +25,8 @@ n <- 100
 S <- 10
 Z <- matrix(runif(q * S, 0, 100), ncol = q)
 BF <- Bsplines_2D(Z, df = c(sqrt(K), sqrt(K)))
-U <- cbind(runif(n, 0, 100), runif(n, 0, 100))
-X <- cbind(rep(1, n), matrix(runif(n*p, 0, 10), nrow = n, ncol = p))
+U <- cbind(runif(n, 0, 1), runif(n, 0, 1))
+X <- cbind(rep(1, n), matrix(runif(n*p, 0, 1), nrow = n, ncol = p))
 X.aug <- cbind(rep(1, S) %x% X, Z %x% rep(1, n))
 A <- t(bdiag(as.list(as.data.frame(t(X)))))
 D <- as.matrix(dist(U))
